@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RubrikBersama — Aplikasi Rubrik Penilaian Guru</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .fade-in { animation: fadeIn 0.18s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
+            .print-area { border: none !important; box-shadow: none !important; padding: 0 !important; }
+            tr { break-inside: avoid; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col lg:flex-row transition-colors duration-200 font-sans antialiased">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 no-print">
+        <div class="flex items-center gap-2.5">
+            <button onclick="toggleSidebar()" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Buka Menu">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <span class="font-bold text-base tracking-tight">
+                    Rubrik<span class="text-teal-600 dark:text-teal-400">Bersama</span>
+                </span>
+            </div>
+        </div>
+        <button onclick="toggleTheme()" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Ganti Tema">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden no-print"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out no-print shrink-0">
+        <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight">
+                        Rubrik<span class="text-teal-600 dark:text-teal-400">Bersama</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Penilaian Guru Modern</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden p-1 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1">
+            <button onclick="navigate('pustaka')" data-nav="pustaka" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Pustaka & Filter
+            </button>
+            <button onclick="navigate('editor')" data-nav="editor" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="edit-3" class="w-4 h-4"></i> Editor Tabel Rubrik
+            </button>
+            <button onclick="navigate('kalkulator')" data-nav="kalkulator" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="calculator" class="w-4 h-4"></i> Kalkulator Penilaian
+            </button>
+            <button onclick="navigate('kelas')" data-nav="kelas" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="users" class="w-4 h-4"></i> Kelas & Siswa
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <div class="flex items-center justify-between text-[11px] font-medium mb-1">
+                    <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                        <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-teal-600"></i> Penyimpanan Lokal
+                    </span>
+                    <span id="storage-size-text" class="font-mono text-[10px] text-slate-500">0.0 KB</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="storage-size-bar" class="h-full bg-teal-600 rounded-full transition-all" style="width: 3%"></div>
+                </div>
+            </div>
+
+            <button onclick="toggleTheme()" class="hidden lg:flex w-full items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="flex items-center gap-2">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <span class="dark:hidden">Mode Gelap</span>
+                    <span class="hidden dark:inline">Mode Terang</span>
+                </span>
+            </button>
+
+            <button onclick="handleResetDummy()" class="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Dummy
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <div id="app-view" class="fade-in"></div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Hidden File Input for JSON Import -->
+    <input id="json-import-input" type="file" accept=".json" onchange="handleImportJSON(event)" class="hidden">
+
+    <script>
+        // ============================================================
+        // 1. KONSTANTA & DATA DUMMY AWAL
+        // ============================================================
+        const STORAGE_KEY = 'rubrik_bersama_v1';
+
+        const INITIAL_RUBRICS = [
+            {
+                id: 'rub-ipa-proyek',
+                title: 'Rubrik Presentasi Proyek IPA',
+                subject: 'IPA',
+                level: 'SMP',
+                taskType: 'Presentasi',
+                description: 'Digunakan untuk menilai presentasi hasil proyek eksperimen/observasi IPA secara berkelompok.',
+                updatedAt: '2026-12-30',
+                criteria: [
+                    {
+                        id: 'c-ipa-1',
+                        name: 'Penguasaan Materi & Konsep Sains',
+                        weight: 30,
+                        levels: {
+                            1: 'Belum mampu menjelaskan konsep dasar proyek dan banyak miskonsepsi.',
+                            2: 'Menjelaskan konsep secara umum namun masih sering membaca teks.',
+                            3: 'Memahami dan menjelaskan konsep utama proyek dengan baik dan runtut.',
+                            4: 'Sangat menguasai konsep, mengaitkan dengan fenomena nyata, dan tepat menjawab pertanyaan.'
+                        }
+                    },
+                    {
+                        id: 'c-ipa-2',
+                        name: 'Kreativitas & Kejelasan Media',
+                        weight: 25,
+                        levels: {
+                            1: 'Media kurang rapi, teks sulit dibaca, dan tidak mendukung penjelasan.',
+                            2: 'Media cukup jelas namun visual kurang menarik dan terlalu padat teks.',
+                            3: 'Media rapi, mudah dibaca, dan membantu audiens memahami isi proyek.',
+                            4: 'Media sangat kreatif, informatif, proporsional, dan memperkuat pesan ilmiah.'
+                        }
+                    },
+                    {
+                        id: 'c-ipa-3',
+                        name: 'Komunikasi & Kerja Sama Tim',
+                        weight: 25,
+                        levels: {
+                            1: 'Suara kurang jelas dan hanya 1 siswa yang aktif selama presentasi.',
+                            2: 'Sebagian anggota berpartisipasi namun alur presentasi kurang kompak.',
+                            3: 'Suara jelas, kontak mata baik, dan sebagian besar anggota berkontribusi.',
+                            4: 'Penyampaian sangat percaya diri, artikulasi jelas, dan seluruh anggota berbagi peran adil.'
+                        }
+                    },
+                    {
+                        id: 'c-ipa-4',
+                        name: 'Ketepatan Data & Kesimpulan',
+                        weight: 20,
+                        levels: {
+                            1: 'Data tidak lengkap dan kesimpulan tidak sesuai tujuan percobaan.',
+                            2: 'Data cukup lengkap namun analisis masih dangkal.',
+                            3: 'Data disajikan akurat dan kesimpulan sesuai dengan hasil pengamatan.',
+                            4: 'Data sangat akurat, dianalisis kritis, serta kesimpulan tajam dan aplikatif.'
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'rub-bindo-esai',
+                title: 'Rubrik Esai Bahasa Indonesia',
+                subject: 'Bahasa Indonesia',
+                level: 'SMA',
+                taskType: 'Esai',
+                description: 'Rubrik penilaian tulisan esai argumentatif untuk melatih literasi dan penalaran kritis siswa.',
+                updatedAt: '2026-12-29',
+                criteria: [
+                    {
+                        id: 'c-bi-1',
+                        name: 'Kedalaman Gagasan & Argumentasi',
+                        weight: 35,
+                        levels: {
+                            1: 'Gagasan tidak fokus dan tidak disertai alasan pendukung.',
+                            2: 'Gagasan utama ada namun argumen masih lemah atau berulang.',
+                            3: 'Argumen logis, relevan dengan topik, dan didukung contoh yang sesuai.',
+                            4: 'Gagasan sangat orisinal, argumen kuat berbasis bukti/data, dan perspektif kritis.'
+                        }
+                    },
+                    {
+                        id: 'c-bi-2',
+                        name: 'Struktur & Koherensi Teks',
+                        weight: 25,
+                        levels: {
+                            1: 'Struktur pendahuluan, isi, dan penutup tidak jelas.',
+                            2: 'Struktur ada namun transisi antarparagraf terasa meloncat.',
+                            3: 'Struktur lengkap dan alur antarparagraf cukup padu.',
+                            4: 'Struktur sangat runtut, transisi halus, dan kesimpulan mengikat seluruh gagasan.'
+                        }
+                    },
+                    {
+                        id: 'c-bi-3',
+                        name: 'Diksi & Gaya Bahasa',
+                        weight: 20,
+                        levels: {
+                            1: 'Kosakata terbatas dan banyak kalimat tidak efektif.',
+                            2: 'Pilihan kata cukup baik namun beberapa kalimat terlalu panjang/rancu.',
+                            3: 'Bahasa komunikatif, variatif, dan sebagian besar kalimat efektif.',
+                            4: 'Pilihan kata sangat tepat, kaya, lugas, dan memikat pembaca.'
+                        }
+                    },
+                    {
+                        id: 'c-bi-4',
+                        name: 'EYD & Mekanik Penulisan',
+                        weight: 20,
+                        levels: {
+                            1: 'Banyak kesalahan ejaan, tanda baca, dan huruf kapital.',
+                            2: 'Terdapat cukup banyak kesalahan ejaan yang mengganggu kenyamanan baca.',
+                            3: 'Hanya terdapat sedikit kesalahan ejaan atau tanda baca minor.',
+                            4: 'Penulisan sangat rapi dan taat kaidah EYD V tanpa kesalahan berarti.'
+                        }
+                    }
+                ]
+            }
+        ];
+
+        function computeScoreAndPredicate(rubric, scores) {
+            const totalWeight = rubric.criteria.reduce((sum, c) => sum + Number(c.weight || 0), 0);
+            if (totalWeight <= 0) {
+                return { finalScore: 0, predicate: 'Perlu Bimbingan', gradeLetter: 'D' };
+            }
+            const weightedSum = rubric.criteria.reduce((sum, c) => {
+                const s = scores[c.id] || 0;
+                return sum + (s / 4) * Number(c.weight || 0);
+            }, 0);
+            const rawScore = (weightedSum / totalWeight) * 100;
+            const finalScore = Math.round(rawScore * 100) / 100;
+            let gradeLetter = 'D';
+            let predicate = 'Perlu Bimbingan';
+            if (finalScore >= 85) { gradeLetter = 'A'; predicate = 'Sangat Baik'; }
+            else if (finalScore >= 75) { gradeLetter = 'B'; predicate = 'Baik'; }
+            else if (finalScore >= 60) { gradeLetter = 'C'; predicate = 'Cukup'; }
+            return { finalScore, predicate, gradeLetter };
+        }
+
+        const INITIAL_ASSESSMENTS = [
+            {
+                id: 'as-1',
+                rubricId: 'rub-ipa-proyek',
+                studentName: 'Kelompok 1 (Aditya & Aulia)',
+                className: 'VIII-A',
+                date: '2026-12-30',
+                scores: { 'c-ipa-1': 4, 'c-ipa-2': 3, 'c-ipa-3': 4, 'c-ipa-4': 3 },
+                ...computeScoreAndPredicate(INITIAL_RUBRICS[0], { 'c-ipa-1': 4, 'c-ipa-2': 3, 'c-ipa-3': 4, 'c-ipa-4': 3 }),
+                notes: 'Presentasi sangat baik, alat peraga berfungsi lancar.'
+            },
+            {
+                id: 'as-2',
+                rubricId: 'rub-ipa-proyek',
+                studentName: 'Kelompok 2 (Bima & Citra)',
+                className: 'VIII-A',
+                date: '2026-12-30',
+                scores: { 'c-ipa-1': 3, 'c-ipa-2': 3, 'c-ipa-3': 2, 'c-ipa-4': 3 },
+                ...computeScoreAndPredicate(INITIAL_RUBRICS[0], { 'c-ipa-1': 3, 'c-ipa-2': 3, 'c-ipa-3': 2, 'c-ipa-4': 3 }),
+                notes: 'Perlu pemerataan peran saat tanya jawab.'
+            },
+            {
+                id: 'as-3',
+                rubricId: 'rub-bindo-esai',
+                studentName: 'Nadia Safira',
+                className: 'XI IPA 1',
+                date: '2026-12-29',
+                scores: { 'c-bi-1': 4, 'c-bi-2': 4, 'c-bi-3': 3, 'c-bi-4': 4 },
+                ...computeScoreAndPredicate(INITIAL_RUBRICS[1], { 'c-bi-1': 4, 'c-bi-2': 4, 'c-bi-3': 3, 'c-bi-4': 4 }),
+                notes: 'Argumentasi sangat runtut dan taat EYD V.'
+            },
+            {
+                id: 'as-4',
+                rubricId: 'rub-bindo-esai',
+                studentName: 'Dimas Aditya',
+                className: 'XI IPA 1',
+                date: '2026-12-29',
+                scores: { 'c-bi-1': 3, 'c-bi-2': 3, 'c-bi-3': 3, 'c-bi-4': 2 },
+                ...computeScoreAndPredicate(INITIAL_RUBRICS[1], { 'c-bi-1': 3, 'c-bi-2': 3, 'c-bi-3': 3, 'c-bi-4': 2 }),
+                notes: 'Perbaiki tanda baca pada paragraf kedua.'
+            },
+            {
+                id: 'as-5',
+                rubricId: 'rub-bindo-esai',
+                studentName: 'Rafi Pratama',
+                className: 'XI IPA 2',
+                date: '2026-12-29',
+                scores: { 'c-bi-1': 2, 'c-bi-2': 3, 'c-bi-3': 2, 'c-bi-4': 2 },
+                ...computeScoreAndPredicate(INITIAL_RUBRICS[1], { 'c-bi-1': 2, 'c-bi-2': 3, 'c-bi-3': 2, 'c-bi-4': 2 }),
+                notes: 'Tambahkan data pendukung pada argumen utama.'
+            }
+        ];
+
+        const INITIAL_CLASSES = [
+            {
+                id: 'cls-8a',
+                name: 'VIII-A',
+                students: [
+                    { id: 'st-1', name: 'Kelompok 1 (Aditya & Aulia)', nis: '20260801' },
+                    { id: 'st-2', name: 'Kelompok 2 (Bima & Citra)', nis: '20260802' },
+                    { id: 'st-3', name: 'Kelompok 3 (Rina & Tio)', nis: '20260803' }
+                ]
+            },
+            {
+                id: 'cls-11ipa1',
+                name: 'XI IPA 1',
+                students: [
+                    { id: 'st-4', name: 'Nadia Safira', nis: '20261101' },
+                    { id: 'st-5', name: 'Dimas Aditya', nis: '20261102' }
+                ]
+            },
+            {
+                id: 'cls-11ipa2',
+                name: 'XI IPA 2',
+                students: [
+                    { id: 'st-6', name: 'Rafi Pratama', nis: '20261121' }
+                ]
+            }
+        ];
+
+        // ============================================================
+        // 2. STATE & UTILITAS
+        // ============================================================
+        let STATE = {
+            theme: 'light',
+            rubrics: structuredClone(INITIAL_RUBRICS),
+            assessments: structuredClone(INITIAL_ASSESSMENTS),
+            classes: structuredClone(INITIAL_CLASSES)
+        };
+
+        let activeTab = 'pustaka';
+        let selectedRubricId = '';
+        let selectedClassId = '';
+        let searchQuery = '';
+        let filterSubject = 'Semua';
+        let filterLevel = 'Semua';
+        let filterTaskType = 'Semua';
+        let calcStudentName = '';
+        let calcClassName = 'VIII-A';
+        let calcNotes = '';
+        let currentScores = {};
+        let filterRombel = 'Semua';
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.rubrics) && Array.isArray(parsed.assessments)) {
+                        STATE = {
+                            theme: parsed.theme === 'dark' ? 'dark' : 'light',
+                            rubrics: parsed.rubrics,
+                            assessments: parsed.assessments,
+                            classes: Array.isArray(parsed.classes) ? parsed.classes : structuredClone(INITIAL_CLASSES)
+                        };
+                    }
+                } else {
+                    saveState(true);
+                }
+            } catch (e) {
+                console.error('Gagal memuat localStorage:', e);
+            }
+            selectedRubricId = STATE.rubrics[0]?.id || '';
+            selectedClassId = STATE.classes[0]?.id || '';
+            resetCurrentScoresForActiveRubric();
+        }
+
+        function saveState(silent = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+                updateStorageIndicator();
+            } catch (e) {
+                if (!silent) showToast('Gagal menyimpan ke localStorage (kuota penuh).', 'error');
+            }
+        }
+
+        function updateStorageIndicator() {
+            try {
+                const raw = JSON.stringify(STATE);
+                const kb = (new Blob([raw]).size / 1024).toFixed(1);
+                const textEl = document.getElementById('storage-size-text');
+                const barEl = document.getElementById('storage-size-bar');
+                if (textEl) textEl.textContent = `${kb} KB`;
+                if (barEl) barEl.style.width = `${Math.min(100, Math.max(3, (Number(kb) / 5120) * 100))}%`;
+            } catch {}
+        }
+
+        function applyTheme() {
+            if (STATE.theme === 'dark') document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+        }
+
+        function toggleTheme() {
+            STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState(true);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-teal-600';
+            el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white flex items-center gap-2 fade-in ${bg}`;
+            el.innerHTML = `<span>${escapeHTML(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
+            }, 2800);
+        }
+
+        function getActiveRubric() {
+            return STATE.rubrics.find(r => r.id === selectedRubricId) || STATE.rubrics[0] || null;
+        }
+
+        function getActiveClass() {
+            return STATE.classes.find(c => c.id === selectedClassId) || STATE.classes[0] || null;
+        }
+
+        function resetCurrentScoresForActiveRubric() {
+            const r = getActiveRubric();
+            currentScores = {};
+            if (r) {
+                r.criteria.forEach(c => { currentScores[c.id] = 3; });
+            }
+        }
+
+        function navigate(tab) {
+            activeTab = tab;
+            const sb = document.getElementById('sidebar');
+            if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) toggleSidebar();
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = btn.dataset.nav === tab
+                    ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400 transition-colors'
+                    : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+            });
+            render();
+        }
+
+        // ============================================================
+        // 3. AKSI RUBRIK, KELAS, & PENILAIAN
+        // ============================================================
+        function handleCreateRubric() {
+            const newId = 'rub-' + Date.now();
+            const newRubric = {
+                id: newId,
+                title: 'Rubrik Penilaian Baru',
+                subject: 'Umum',
+                level: 'SMP',
+                taskType: 'Proyek',
+                description: 'Deskripsi singkat tujuan dan penggunaan rubrik ini.',
+                updatedAt: new Date().toISOString().split('T')[0],
+                criteria: [
+                    { id: 'c-' + Date.now() + '-1', name: 'Kriteria 1: Pemahaman Konsep', weight: 50, levels: { 1: 'Perlu bimbingan', 2: 'Cukup', 3: 'Baik', 4: 'Sangat baik' } },
+                    { id: 'c-' + Date.now() + '-2', name: 'Kriteria 2: Penyajian & Kerapian', weight: 50, levels: { 1: 'Perlu bimbingan', 2: 'Cukup', 3: 'Baik', 4: 'Sangat baik' } }
+                ]
+            };
+            STATE.rubrics.unshift(newRubric);
+            selectedRubricId = newId;
+            resetCurrentScoresForActiveRubric();
+            saveState();
+            navigate('editor');
+            showToast('Template rubrik baru dibuat.');
+        }
+
+        function handleDuplicateRubric(id) {
+            const r = STATE.rubrics.find(x => x.id === id);
+            if (!r) return;
+            const copy = structuredClone(r);
+            copy.id = 'rub-' + Date.now();
+            copy.title = `${r.title} (Salinan)`;
+            copy.updatedAt = new Date().toISOString().split('T')[0];
+            STATE.rubrics.unshift(copy);
+            saveState();
+            render();
+            showToast('Rubrik berhasil diduplikasi!');
+        }
+
+        function handleDeleteRubric(id) {
+            STATE.rubrics = STATE.rubrics.filter(r => r.id !== id);
+            if (selectedRubricId === id) {
+                selectedRubricId = STATE.rubrics[0]?.id || '';
+                resetCurrentScoresForActiveRubric();
+            }
+            saveState();
+            render();
+            showToast('Rubrik dihapus dari pustaka.', 'info');
+        }
+
+        function updateActiveRubricField(field, value) {
+            const r = getActiveRubric();
+            if (!r) return;
+            r[field] = value;
+            r.updatedAt = new Date().toISOString().split('T')[0];
+            saveState(true);
+        }
+
+        function handleAddCriterion() {
+            const r = getActiveRubric();
+            if (!r) return;
+            r.criteria.push({
+                id: 'c-' + Date.now(),
+                name: `Kriteria ${r.criteria.length + 1}`,
+                weight: 0,
+                levels: { 1: 'Perlu bimbingan', 2: 'Cukup', 3: 'Baik', 4: 'Sangat baik' }
+            });
+            r.updatedAt = new Date().toISOString().split('T')[0];
+            saveState();
+            render();
+        }
+
+        function handleRemoveCriterion(cid) {
+            const r = getActiveRubric();
+            if (!r) return;
+            if (r.criteria.length <= 1) {
+                showToast('Minimal harus ada 1 kriteria dalam rubrik.', 'error');
+                return;
+            }
+            r.criteria = r.criteria.filter(c => c.id !== cid);
+            saveState();
+            render();
+        }
+
+        function handleUpdateCriterionField(cid, field, value) {
+            const r = getActiveRubric();
+            if (!r) return;
+            const c = r.criteria.find(x => x.id === cid);
+            if (!c) return;
+            c[field] = field === 'weight' ? Number(value) : value;
+            saveState(true);
+            if (field === 'weight') updateWeightBanner();
+        }
+
+        function handleUpdateCriterionLevel(cid, lvl, value) {
+            const r = getActiveRubric();
+            if (!r) return;
+            const c = r.criteria.find(x => x.id === cid);
+            if (!c) return;
+            c.levels[lvl] = value;
+            saveState(true);
+        }
+
+        function updateWeightBanner() {
+            const r = getActiveRubric();
+            const banner = document.getElementById('weight-validation-banner');
+            if (!r || !banner) return;
+            const total = r.criteria.reduce((s, c) => s + Number(c.weight || 0), 0);
+            const ok = total === 100;
+            banner.className = `flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl text-xs font-semibold border ${
+                ok ? 'bg-teal-50 dark:bg-teal-950/30 border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300'
+                   : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'
+            }`;
+            const label = document.getElementById('weight-validation-text');
+            if (label) label.textContent = `Total Bobot Saat Ini: ${total}%${ok ? '' : ' — Peringatan: total bobot harus tepat 100%!'}`;
+        }
+
+        function handleNormalizeWeights() {
+            const r = getActiveRubric();
+            if (!r || r.criteria.length === 0) return;
+            const total = r.criteria.reduce((s, c) => s + Number(c.weight || 0), 0);
+            const count = r.criteria.length;
+            if (total <= 0) {
+                const equal = Math.floor(100 / count);
+                const rem = 100 - equal * count;
+                r.criteria.forEach((c, idx) => { c.weight = equal + (idx === 0 ? rem : 0); });
+            } else {
+                let running = 0;
+                r.criteria.forEach((c, idx) => {
+                    if (idx === count - 1) c.weight = Math.max(0, 100 - running);
+                    else {
+                        const w = Math.round((Number(c.weight || 0) / total) * 100);
+                        running += w;
+                        c.weight = w;
+                    }
+                });
+            }
+            saveState();
+            render();
+            showToast('Bobot berhasil dinormalisasi tepat 100%!');
+        }
+
+        function handleExportJSON() {
+            const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rubrik-bersama-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Data rubrik & penilaian berhasil diekspor (JSON).');
+        }
+
+        function handleImportJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(String(ev.target?.result || ''));
+                    if (!parsed || !Array.isArray(parsed.rubrics) || !parsed.rubrics.every(r => r && r.id && r.title && Array.isArray(r.criteria))) {
+                        throw new Error('Skema JSON tidak valid. Pastikan terdapat array "rubrics" yang benar.');
+                    }
+                    STATE = {
+                        theme: parsed.theme === 'dark' ? 'dark' : STATE.theme,
+                        rubrics: parsed.rubrics,
+                        assessments: Array.isArray(parsed.assessments) ? parsed.assessments : STATE.assessments,
+                        classes: Array.isArray(parsed.classes) ? parsed.classes : STATE.classes
+                    };
+                    selectedRubricId = STATE.rubrics[0]?.id || '';
+                    selectedClassId = STATE.classes[0]?.id || '';
+                    resetCurrentScoresForActiveRubric();
+                    applyTheme();
+                    saveState();
+                    render();
+                    showToast('Impor JSON berhasil!');
+                } catch (err) {
+                    showToast(err?.message || 'Gagal membaca file JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function handleResetDummy() {
+            const currentTheme = STATE.theme;
+            STATE = {
+                theme: currentTheme,
+                rubrics: structuredClone(INITIAL_RUBRICS),
+                assessments: structuredClone(INITIAL_ASSESSMENTS),
+                classes: structuredClone(INITIAL_CLASSES)
+            };
+            selectedRubricId = STATE.rubrics[0].id;
+            selectedClassId = STATE.classes[0].id;
+            resetCurrentScoresForActiveRubric();
+            saveState();
+            render();
+            showToast('Data dikembalikan ke data dummy awal.', 'info');
+        }
+
+        // Kelas & Siswa CRUD
+        function handleAddClass(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-class-name');
+            const name = (input?.value || '').trim();
+            if (!name) { showToast('Nama kelas wajib diisi.', 'error'); return; }
+            const id = 'cls-' + Date.now();
+            STATE.classes.push({ id, name, students: [] });
+            selectedClassId = id;
+            saveState();
+            render();
+            showToast('Kelas baru ditambahkan.');
+        }
+
+        function handleRenameClass(id, name) {
+            const c = STATE.classes.find(x => x.id === id);
+            if (c) { c.name = name; saveState(true); }
+        }
+
+        function handleDeleteClass(id) {
+            STATE.classes = STATE.classes.filter(c => c.id !== id);
+            if (selectedClassId === id) selectedClassId = STATE.classes[0]?.id || '';
+            saveState();
+            render();
+            showToast('Kelas dihapus.', 'info');
+        }
+
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const c = getActiveClass();
+            if (!c) return;
+            const name = (document.getElementById('new-student-name')?.value || '').trim();
+            const nis = (document.getElementById('new-student-nis')?.value || '').trim();
+            if (!name) { showToast('Nama siswa / kelompok wajib diisi.', 'error'); return; }
+            c.students.push({ id: 'st-' + Date.now(), name, nis: nis || undefined });
+            saveState();
+            render();
+            showToast('Siswa ditambahkan ke kelas.');
+        }
+
+        function handleUpdateStudent(studentId, field, value) {
+            const c = getActiveClass();
+            if (!c) return;
+            const s = c.students.find(x => x.id === studentId);
+            if (s) { s[field] = value; saveState(true); }
+        }
+
+        function handleDeleteStudent(studentId) {
+            const c = getActiveClass();
+            if (!c) return;
+            c.students = c.students.filter(s => s.id !== studentId);
+            saveState();
+            render();
+            showToast('Siswa dihapus dari kelas.', 'info');
+        }
+
+        // Kalkulator Penilaian
+        function setScore(cid, lvl) {
+            currentScores[cid] = lvl;
+            render();
+        }
+
+        function handleSaveAssessment(e) {
+            e.preventDefault();
+            const r = getActiveRubric();
+            if (!r) return;
+            const sName = (document.getElementById('calc-student-name')?.value || '').trim();
+            const cName = (document.getElementById('calc-class-name')?.value || '').trim();
+            const notes = (document.getElementById('calc-notes')?.value || '').trim();
+            if (!sName || !cName) {
+                showToast('Nama siswa/kelompok dan rombel wajib diisi.', 'error');
+                return;
+            }
+            const calc = computeScoreAndPredicate(r, currentScores);
+            STATE.assessments.unshift({
+                id: 'as-' + Date.now(),
+                rubricId: r.id,
+                studentName: sName,
+                className: cName,
+                date: new Date().toISOString().split('T')[0],
+                scores: { ...currentScores },
+                finalScore: calc.finalScore,
+                predicate: calc.predicate,
+                gradeLetter: calc.gradeLetter,
+                notes
+            });
+            calcStudentName = '';
+            calcNotes = '';
+            calcClassName = cName;
+            saveState();
+            render();
+            showToast(`Nilai ${sName} (${calc.finalScore}) tersimpan!`);
+        }
+
+        function handleDeleteAssessment(id) {
+            STATE.assessments = STATE.assessments.filter(a => a.id !== id);
+            saveState();
+            render();
+            showToast('Data penilaian dihapus.', 'info');
+        }
+
+        function handleExportCSV() {
+            const r = getActiveRubric();
+            if (!r) return;
+            const rowsData = STATE.assessments.filter(a => a.rubricId === r.id && (filterRombel === 'Semua' || a.className === filterRombel));
+            const header = ['Tanggal', 'Nama Siswa/Kelompok', 'Rombel', ...r.criteria.map(c => c.name), 'Skor Akhir', 'Predikat', 'Huruf', 'Catatan'];
+            const rows = rowsData.map(a => [
+                a.date, a.studentName, a.className,
+                ...r.criteria.map(c => a.scores[c.id] ?? ''),
+                a.finalScore.toFixed(2), a.predicate, a.gradeLetter, a.notes
+            ]);
+            const csv = [header, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rekap-${r.title.toLowerCase().replace(/\s+/g, '-')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Rekap nilai CSV berhasil diunduh!');
+        }
+
+        // ============================================================
+        // 4. RENDERER TIAP TAB
+        // ============================================================
+        function render() {
+            const view = document.getElementById('app-view');
+            if (activeTab === 'pustaka') view.innerHTML = renderPustaka();
+            else if (activeTab === 'editor') view.innerHTML = renderEditor();
+            else if (activeTab === 'kalkulator') view.innerHTML = renderKalkulator();
+            else if (activeTab === 'kelas') view.innerHTML = renderKelas();
+            lucide.createIcons();
+            updateStorageIndicator();
+        }
+
+        function renderPustaka() {
+            const subjectOptions = ['Semua', ...Array.from(new Set(STATE.rubrics.map(r => r.subject)))];
+            const filtered = STATE.rubrics.filter(r => {
+                const matchSearch = !searchQuery.trim() || r.title.toLowerCase().includes(searchQuery.toLowerCase()) || r.subject.toLowerCase().includes(searchQuery.toLowerCase());
+                const matchSubject = filterSubject === 'Semua' || r.subject === filterSubject;
+                const matchLevel = filterLevel === 'Semua' || r.level === filterLevel;
+                const matchTask = filterTaskType === 'Semua' || r.taskType === filterTaskType;
+                return matchSearch && matchSubject && matchLevel && matchTask;
+            });
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold tracking-tight">Pustaka Rubrik Penilaian</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Susun, duplikasi, bagikan, dan pakai ulang rubrik untuk esai, proyek, praktik, maupun presentasi.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="handleExportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <i data-lucide="download" class="w-4 h-4"></i> Ekspor JSON
+                            </button>
+                            <button onclick="document.getElementById('json-import-input').click()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <i data-lucide="upload" class="w-4 h-4"></i> Impor JSON
+                            </button>
+                            <button onclick="handleCreateRubric()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 shadow-sm">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Buat Rubrik Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                            <input value="${escapeHTML(searchQuery)}" oninput="searchQuery=this.value; render();" placeholder="Cari judul atau mapel..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        </div>
+                        <select onchange="filterSubject=this.value; render();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            ${subjectOptions.map(s => `<option value="${escapeHTML(s)}" ${filterSubject===s?'selected':''}>Mapel: ${escapeHTML(s)}</option>`).join('')}
+                        </select>
+                        <select onchange="filterLevel=this.value; render();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            ${['Semua','SD','SMP','SMA','SMK'].map(l => `<option value="${l}" ${filterLevel===l?'selected':''}>Jenjang: ${l}</option>`).join('')}
+                        </select>
+                        <select onchange="filterTaskType=this.value; render();" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            ${['Semua','Esai','Proyek','Praktik','Presentasi'].map(t => `<option value="${t}" ${filterTaskType===t?'selected':''}>Jenis: ${t}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${filtered.length === 0 ? `
+                            <div class="md:col-span-2 p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">
+                                Tidak ada rubrik yang cocok dengan filter pencarian Anda.
+                            </div>
+                        ` : filtered.map(r => {
+                            const weightSum = r.criteria.reduce((s, c) => s + Number(c.weight || 0), 0);
+                            const countAssess = STATE.assessments.filter(a => a.rubricId === r.id).length;
+                            return `
+                                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-3 shadow-sm hover:border-teal-400 transition-colors">
+                                    <div>
+                                        <div class="flex flex-wrap gap-1.5 mb-2">
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">${escapeHTML(r.level)}</span>
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">${escapeHTML(r.subject)}</span>
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">${escapeHTML(r.taskType)}</span>
+                                        </div>
+                                        <h3 class="font-bold text-base">${escapeHTML(r.title)}</h3>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHTML(r.description)}</p>
+                                    </div>
+                                    <div class="flex items-center gap-4 text-[11px] text-slate-500 pt-1">
+                                        <span>${r.criteria.length} Kriteria</span>
+                                        <span class="${weightSum===100?'text-teal-600 font-semibold':'text-amber-600 font-semibold'}">Bobot: ${weightSum}%</span>
+                                        <span>${countAssess} Penilaian</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 mt-auto">
+                                        <div class="flex gap-1.5">
+                                            <button onclick="selectedRubricId='${r.id}'; resetCurrentScoresForActiveRubric(); navigate('editor');" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1">
+                                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+                                            </button>
+                                            <button onclick="selectedRubricId='${r.id}'; resetCurrentScoresForActiveRubric(); navigate('kalkulator');" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 flex items-center gap-1">
+                                                <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Mulai Nilai
+                                            </button>
+                                        </div>
+                                        <div class="flex gap-1">
+                                            <button onclick="handleDuplicateRubric('${r.id}')" title="Duplikasi Template" class="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/40"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                                            <button onclick="handleDeleteRubric('${r.id}')" title="Hapus Rubrik" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEditor() {
+            const r = getActiveRubric();
+            if (!r) {
+                return `<div class="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300">
+                    <p class="text-sm text-slate-500 mb-3">Belum ada rubrik yang dipilih.</p>
+                    <button onclick="handleCreateRubric()" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold">+ Buat Rubrik Baru</button>
+                </div>`;
+            }
+            const totalWeight = r.criteria.reduce((s, c) => s + Number(c.weight || 0), 0);
+            const ok = totalWeight === 100;
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold tracking-tight">Editor Tabel Rubrik</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Ubah kriteria, bobot (%), dan deskripsi indikator 4 level skor (1–4). Tersimpan otomatis.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="handleNormalizeWeights()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 shadow-sm">
+                                <i data-lucide="scale" class="w-4 h-4"></i> Normalisasi Bobot Otomatis
+                            </button>
+                            <button onclick="navigate('kalkulator')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">
+                                <i data-lucide="calculator" class="w-4 h-4"></i> Mode Koreksi <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold mb-1">Judul Rubrik</label>
+                                <input value="${escapeHTML(r.title)}" oninput="updateActiveRubricField('title', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Mata Pelajaran</label>
+                                <input value="${escapeHTML(r.subject)}" oninput="updateActiveRubricField('subject', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">Jenjang</label>
+                                    <select onchange="updateActiveRubricField('level', this.value)" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                        ${['SD','SMP','SMA','SMK'].map(l => `<option value="${l}" ${r.level===l?'selected':''}>${l}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1">Jenis</label>
+                                    <select onchange="updateActiveRubricField('taskType', this.value)" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                        ${['Esai','Proyek','Praktik','Presentasi'].map(t => `<option value="${t}" ${r.taskType===t?'selected':''}>${t}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="weight-validation-banner" class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl text-xs font-semibold border ${ok ? 'bg-teal-50 dark:bg-teal-950/30 border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300' : 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300'}">
+                            <span id="weight-validation-text">Total Bobot Saat Ini: ${totalWeight}%${ok ? '' : ' — Peringatan: total bobot harus tepat 100%!'}</span>
+                            <button onclick="handleAddCriterion()" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-teal-500">+ Tambah Kriteria</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left min-w-[900px]">
+                                <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-500">
+                                    <tr>
+                                        <th class="p-3 w-48">Kriteria Penilaian</th>
+                                        <th class="p-3 w-24 text-center">Bobot (%)</th>
+                                        <th class="p-3">Skor 1 (Perlu Bimbingan)</th>
+                                        <th class="p-3">Skor 2 (Cukup)</th>
+                                        <th class="p-3">Skor 3 (Baik)</th>
+                                        <th class="p-3">Skor 4 (Sangat Baik)</th>
+                                        <th class="p-3 w-12"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${r.criteria.map(c => `
+                                        <tr class="align-top">
+                                            <td class="p-3"><textarea rows="3" oninput="handleUpdateCriterionField('${c.id}', 'name', this.value)" class="w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">${escapeHTML(c.name)}</textarea></td>
+                                            <td class="p-3"><input type="number" min="0" max="100" value="${c.weight}" oninput="handleUpdateCriterionField('${c.id}', 'weight', this.value)" class="w-full p-2 text-center rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm"></td>
+                                            ${[1,2,3,4].map(lvl => `<td class="p-3"><textarea rows="3" oninput="handleUpdateCriterionLevel('${c.id}', ${lvl}, this.value)" class="w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 leading-relaxed">${escapeHTML(c.levels[lvl])}</textarea></td>`).join('')}
+                                            <td class="p-3 text-center"><button onclick="handleRemoveCriterion('${c.id}')" title="Hapus Kriteria" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderKalkulator() {
+            const r = getActiveRubric();
+            if (!r) return `<div class="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 text-sm text-slate-500">Silakan pilih atau buat rubrik terlebih dahulu.</div>`;
+
+            const liveCalc = computeScoreAndPredicate(r, currentScores);
+            const rombelList = STATE.assessments.filter(a => a.rubricId === r.id).map(a => a.className);
+            const rombelOptions = ['Semua', ...Array.from(new Set(rombelList))];
+            const rubricAssessments = STATE.assessments.filter(a => a.rubricId === r.id && (filterRombel === 'Semua' || a.className === filterRombel));
+            const matchingClass = STATE.classes.find(c => c.name === calcClassName);
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                        <div>
+                            <h2 class="text-2xl font-bold tracking-tight">Kalkulator Penilaian Cepat</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Mode koreksi cepat: klik level skor 1–4 per kriteria untuk menghitung nilai akhir terbobot.</p>
+                        </div>
+                        <select onchange="selectedRubricId=this.value; resetCurrentScoresForActiveRubric(); render();" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold">
+                            ${STATE.rubrics.map(item => `<option value="${item.id}" ${item.id===r.id?'selected':''}>${escapeHTML(item.title)}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <form onsubmit="handleSaveAssessment(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5 no-print">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold mb-1">Nama Siswa / Kelompok *</label>
+                                <input id="calc-student-name" list="students-datalist" value="${escapeHTML(calcStudentName)}" oninput="calcStudentName=this.value" placeholder="Pilih dari daftar atau ketik manual..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <datalist id="students-datalist">
+                                    ${(matchingClass?.students || []).map(s => `<option value="${escapeHTML(s.name)}"></option>`).join('')}
+                                </datalist>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">Kelas / Rombel *</label>
+                                <input id="calc-class-name" list="classes-datalist" value="${escapeHTML(calcClassName)}" onchange="calcClassName=this.value; render();" placeholder="Contoh: VIII-A" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <datalist id="classes-datalist">
+                                    ${STATE.classes.map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('')}
+                                </datalist>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${r.criteria.map(c => {
+                                const selected = currentScores[c.id] || 0;
+                                return `
+                                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-bold text-sm">${escapeHTML(c.name)}</span>
+                                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Bobot ${c.weight}%</span>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                            ${[1,2,3,4].map(lvl => {
+                                                const active = selected === lvl;
+                                                return `
+                                                    <button type="button" onclick="setScore('${c.id}', ${lvl})" class="p-2.5 rounded-xl text-left text-xs border transition-all ${active ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-teal-400'}">
+                                                        <div class="font-bold mb-0.5">Skor ${lvl}</div>
+                                                        <div class="text-[11px] leading-snug line-clamp-2 ${active ? 'text-teal-50' : 'text-slate-500'}">${escapeHTML(c.levels[lvl])}</div>
+                                                    </button>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex-1">
+                                <label class="block text-xs font-semibold mb-1">Catatan Umpan Balik (Opsional)</label>
+                                <input id="calc-notes" value="${escapeHTML(calcNotes)}" oninput="calcNotes=this.value" placeholder="Catatan singkat untuk siswa/kelompok..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            </div>
+                            <div class="flex items-center gap-4 shrink-0">
+                                <div class="text-right">
+                                    <div class="text-[11px] text-slate-500 font-medium">Skor Akhir Terbobot</div>
+                                    <div class="text-2xl font-extrabold text-teal-600 dark:text-teal-400">
+                                        ${liveCalc.finalScore.toFixed(2)}
+                                        <span class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300">${liveCalc.gradeLetter} • ${liveCalc.predicate}</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="px-5 py-3 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 flex items-center gap-1.5 shadow-sm">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Simpan Nilai
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="print-area p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-base">Rekap Nilai — ${escapeHTML(r.title)}</h3>
+                                <p class="text-xs text-slate-500">${escapeHTML(r.subject)} • ${escapeHTML(r.level)} • ${escapeHTML(r.taskType)} (${rubricAssessments.length} data)</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 no-print">
+                                <select onchange="filterRombel=this.value; render();" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                                    ${rombelOptions.map(rb => `<option value="${escapeHTML(rb)}" ${filterRombel===rb?'selected':''}>Rombel: ${escapeHTML(rb)}</option>`).join('')}
+                                </select>
+                                <button onclick="handleExportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> CSV</button>
+                                <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Rekap</button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/70 uppercase text-[11px] text-slate-500">
+                                    <tr>
+                                        <th class="p-3">Siswa / Kelompok</th>
+                                        <th class="p-3">Rombel</th>
+                                        <th class="p-3 text-center">Skor Akhir</th>
+                                        <th class="p-3">Predikat</th>
+                                        <th class="p-3">Catatan</th>
+                                        <th class="p-3 w-12 no-print"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${rubricAssessments.length === 0 ? `<tr><td colspan="6" class="p-8 text-center text-slate-400">Belum ada data penilaian untuk rubrik ini.</td></tr>` : rubricAssessments.map(a => {
+                                        const badgeCls = a.gradeLetter === 'A' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                            : a.gradeLetter === 'B' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                                            : a.gradeLetter === 'C' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                                            : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+                                        return `
+                                            <tr>
+                                                <td class="p-3 font-semibold">${escapeHTML(a.studentName)}</td>
+                                                <td class="p-3">${escapeHTML(a.className)}</td>
+                                                <td class="p-3 text-center font-bold text-sm">${a.finalScore.toFixed(2)}</td>
+                                                <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${a.gradeLetter} — ${escapeHTML(a.predicate)}</span></td>
+                                                <td class="p-3 text-slate-500">${escapeHTML(a.notes || '-')}</td>
+                                                <td class="p-3 text-center no-print"><button onclick="handleDeleteAssessment('${a.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderKelas() {
+            const c = getActiveClass();
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight">Kelola Kelas & Siswa</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Tambah, edit, atau hapus daftar rombel dan siswa. Otomatis terhubung ke Kalkulator Penilaian.</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-4 space-y-4">
+                            <form onsubmit="handleAddClass(event)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                                <label class="block text-xs font-semibold">Tambah Kelas / Rombel Baru</label>
+                                <div class="flex gap-2">
+                                    <input id="new-class-name" placeholder="Contoh: IX-B" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">+ Tambah</button>
+                                </div>
+                            </form>
+
+                            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                                ${STATE.classes.length === 0 ? `<p class="text-xs text-slate-400 text-center py-6">Belum ada kelas.</p>` : STATE.classes.map(cls => {
+                                    const active = c?.id === cls.id;
+                                    return `
+                                        <div onclick="selectedClassId='${cls.id}'; render();" class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${active ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 font-semibold' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
+                                            <div class="min-w-0">
+                                                <div class="text-sm truncate">${escapeHTML(cls.name)}</div>
+                                                <div class="text-[11px] text-slate-500 font-normal">${cls.students.length} siswa/kelompok</div>
+                                            </div>
+                                            <button type="button" onclick="event.stopPropagation(); handleDeleteClass('${cls.id}');" title="Hapus Kelas" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-8">
+                            ${!c ? `<div class="p-12 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 text-sm text-slate-500">Pilih atau buat kelas terlebih dahulu untuk mengelola siswa.</div>` : `
+                                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                                        <div class="flex-1">
+                                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Edit Nama Kelas</label>
+                                            <input value="${escapeHTML(c.name)}" oninput="handleRenameClass('${c.id}', this.value)" class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-bold">
+                                        </div>
+                                        <button onclick="calcClassName='${escapeHTML(c.name)}'; navigate('kalkulator');" class="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 inline-flex items-center gap-1.5 self-start sm:self-end">
+                                            <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Nilai Kelas Ini
+                                        </button>
+                                    </div>
+
+                                    <form onsubmit="handleAddStudent(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                        <input id="new-student-name" placeholder="Nama siswa atau kelompok baru *" class="sm:col-span-6 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                        <input id="new-student-nis" placeholder="NIS/NISN (opsional)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono">
+                                        <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 inline-flex items-center justify-center gap-1"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah</button>
+                                    </form>
+
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-xs text-left">
+                                            <thead class="bg-slate-50 dark:bg-slate-800/70 uppercase text-[11px] text-slate-500">
+                                                <tr>
+                                                    <th class="p-2.5 w-10 text-center">No</th>
+                                                    <th class="p-2.5">Nama Siswa / Kelompok</th>
+                                                    <th class="p-2.5 w-40">NIS / NISN</th>
+                                                    <th class="p-2.5 w-12"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                                ${c.students.length === 0 ? `<tr><td colspan="4" class="p-8 text-center text-slate-400">Belum ada siswa di kelas ${escapeHTML(c.name)}.</td></tr>` : c.students.map((s, idx) => `
+                                                    <tr>
+                                                        <td class="p-2.5 text-center text-slate-400">${idx + 1}</td>
+                                                        <td class="p-2.5"><input value="${escapeHTML(s.name)}" oninput="handleUpdateStudent('${s.id}', 'name', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium"></td>
+                                                        <td class="p-2.5"><input value="${escapeHTML(s.nis || '')}" oninput="handleUpdateStudent('${s.id}', 'nis', this.value)" placeholder="-" class="w-full px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"></td>
+                                                        <td class="p-2.5 text-center"><button type="button" onclick="handleDeleteStudent('${s.id}')" title="Hapus Siswa" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 5. INISIALISASI
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            navigate('pustaka');
+        });
+    </script>
+</body>
+</html>
